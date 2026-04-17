@@ -26,6 +26,22 @@ const foodPartnerSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    zomatoUrl: {
+        type: String,
+        default: null
+    },
+    swiggtyUrl: {
+        type: String,
+        default: null
+    },
+    profileImage: {
+        type: String,
+        default: null
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
 })
 
 const foodPartnerModel = mongoose.model('foodpartner', foodPartnerSchema);

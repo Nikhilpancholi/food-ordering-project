@@ -1,16 +1,19 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../../styles/auth-form.css'
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosConfig'
 
 const FoodPartnerLogin = () => {
+  console.log('🔴 FoodPartnerLogin component rendering')
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
   const handleSubmit = async (e) => {
+    console.log('=== HANDLESUBMIT CALLED ===')
     e.preventDefault()
+    console.log('Form submission intercepted')
     setError('')
     setSuccess('')
 
@@ -37,26 +40,22 @@ const FoodPartnerLogin = () => {
 
       // API call
       setLoading(true)
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-      const response = await axios.post(`${apiUrl}/api/v1/auth/foodpartner/login`, {
+      const response = await axiosInstance.post('/api/v1/auth/foodpartner/login', {
         email,
         password,
-      }, { 
-        withCredentials: true 
       })
 
       if (response.status === 200 && response.data?.status === 'SUCCESS') {
         setSuccess('Login successful! Redirecting to dashboard...')
         console.log('Partner login successful:', response.data)
 
-        // Store partner data and token
-        const partnerData = response.data.data
-        localStorage.setItem('partner', JSON.stringify(partnerData))
+        // Store partner data - extract foodPartner from data
+        const foodPartnerData = response.data.data.foodPartner
+        console.log('Storing partner data:', foodPartnerData)
+        localStorage.setItem('partner', JSON.stringify(foodPartnerData))
+        console.log('Partner data stored, verify:', localStorage.getItem('partner'))
 
-        // Store token if provided
-        if (response.data.token) {
-          localStorage.setItem('authToken', response.data.token)
-        }
+        // Token is sent as httpOnly cookie automatically
 
         // Store remember me preference
         if (rememberMe) {
@@ -70,10 +69,16 @@ const FoodPartnerLogin = () => {
         // Clear form
         e.target.reset()
 
-        // Redirect to CreateFoodPartner page after 1.5 seconds
-        setTimeout(() => {
-          navigate('/create-food-partner')
-        }, 1500)
+        // Debug: log before navigation
+        console.log('About to navigate to /food-partner/dashboard')
+        console.log('Current URL:', window.location.href)
+        
+        // Redirect to Dashboard using both methods for reliability
+        navigate('/food-partner/dashboard')
+        // Fallback: redirect via window.location after a brief delay
+      } else {
+        setError('Login failed: Invalid response from server')
+        console.error('Unexpected response structure:', response.data)
       }
     } catch (err) {
       console.error('Partner login error:', err)

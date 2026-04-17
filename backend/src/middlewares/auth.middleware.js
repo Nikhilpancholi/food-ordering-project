@@ -58,6 +58,7 @@ async function authUserMiddleware(req, res, next) {
         }
 
         req.user = user;
+        req.userId = String(decoded.id);
         next();
     } catch (error) {
         return res.status(401).json({ 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import axios from 'axios'
+import axiosInstance from '../utils/axiosConfig'
 import '../styles/partner-profile.css'
 
 const Profile = () => {
@@ -25,13 +25,7 @@ const Profile = () => {
         setPartner(parsedData)
 
         // Fetch videos for this partner
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-        const response = await axios.get(
-          `${apiUrl}/api/v1/food/get-all`,
-          {
-            withCredentials: true,
-          }
-        )
+        const response = await axiosInstance.get('/api/v1/food/get-all')
 
         if (response.data?.data) {
           // Filter videos for this partner

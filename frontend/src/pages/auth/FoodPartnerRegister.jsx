@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../../styles/auth-form.css'
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosConfig'
 
 const FoodPartnerRegister = () => {
   const navigate = useNavigate()
@@ -67,38 +67,30 @@ const FoodPartnerRegister = () => {
 
       // API call
       setLoading(true)
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-      const response = await axios.post(`${apiUrl}/api/v1/auth/foodpartner/register`, {
+      const response = await axiosInstance.post('/api/v1/auth/foodpartner/register', {
         name,
         contactName,
         email,
         phone,
         address,
         password,
-      }, { 
-        withCredentials: true 
       })
 
       if (response.status === 201 && response.data?.status === 'SUCCESS') {
-        setSuccess('Registration successful! Redirecting to create restaurant profile...')
+        setSuccess('Registration successful! Redirecting to dashboard...')
         console.log('Partner Registration successful:', response.data)
 
-        // Store partner data and token
-        const partnerData = response.data.data
-        localStorage.setItem('partner', JSON.stringify(partnerData))
+        // Store partner data - extract foodPartner from data
+        const foodPartnerData = response.data.data.foodPartner
+        localStorage.setItem('partner', JSON.stringify(foodPartnerData))
 
-        // Store token if provided
-        if (response.data.token) {
-          localStorage.setItem('authToken', response.data.token)
-        }
+        // Token is sent as httpOnly cookie automatically
 
         // Clear form
         e.target.reset()
 
-        // Redirect to CreateFoodPartner page after 1.5 seconds
-        setTimeout(() => {
-          navigate('/create-food-partner')
-        }, 1500)
+        // Redirect to Dashboard immediately
+        navigate('/food-partner/dashboard')
       }
     } catch (err) {
       console.error('Partner Registration error:', err)

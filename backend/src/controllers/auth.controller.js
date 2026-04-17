@@ -39,7 +39,11 @@ async function registerUser(req, res) {
     );
 
     // Set the token in a cookie
-    res.cookie('token', token)
+    res.cookie('token', token, {
+        httpOnly: true,
+        sameSite: 'Lax',
+        path: '/'
+    })
 
     // Return a success response with the user details and token
     res.status(201).json({
@@ -93,7 +97,11 @@ async function loginUser(req, res) {
     );
 
     // Set the token in a cookie
-    res.cookie('token', token);
+    res.cookie('token', token, {
+        httpOnly: true,
+        sameSite: 'Lax',
+        path: '/'
+    });
 
     // Return a success response with the user details and token
     res.status(200).json({
@@ -164,7 +172,11 @@ async function registerFoodPartner(req, res) {
         { expiresIn: '22h' }
     )
 
-    res.cookie('token', token);
+    res.cookie('token', token, {
+        httpOnly: true,
+        sameSite: 'Lax',
+        path: '/'
+    });
 
     // Return a success response with the food partner details and token
     res.status(201).json({
@@ -217,7 +229,11 @@ async function loginFoodPartner(req, res) {
         {expiresIn: '22h'}
     );
 
-    res.cookie('token', token);
+    res.cookie('token', token, {
+        httpOnly: true,
+        sameSite: 'Lax',
+        path: '/'
+    });
 
     // Return a success response with the food partner details and token
     res.status(200).json({
@@ -245,4 +261,189 @@ async function logoutFoodPartner(req, res) {
     });
 }
 
-module.exports = { registerUser, loginUser, logoutUser, registerFoodPartner, loginFoodPartner, logoutFoodPartner };
+// Get food partner profile
+async function getPartnerProfile(req, res) {
+    try {
+        const partnerId = req.foodPartner._id;
+        
+        const partner = await foodPartnerModel.findById(partnerId)
+            .select('-password');
+
+        if (!partner) {
+            return res.status(404).json({
+                status: 'FAILED',
+                message: 'Partner not found'
+            });
+        }
+
+        const foodModel = require('../models/food.model');
+        const likeModel = require('../models/like.model');
+        
+        // Get stats
+        const reelCount = await foodModel.countDocuments({ foodPartner: partnerId });
+        const reels = await foodModel.find({ foodPartner: partnerId });
+        
+        let totalLikes = 0;
+        for (const reel of reels) {
+            const likeCount = await likeModel.countDocuments({ foodId: reel._id });
+            totalLikes += likeCount;
+        }
+
+        res.status(200).json({
+            status: 'SUCCESS',
+            message: 'Partner profile retrieved successfully',
+            data: {
+                partner,
+                stats: {
+                    reelCount,
+                    totalLikes
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching partner profile:', error);
+        res.status(500).json({
+            status: 'FAILED',
+            message: 'Error fetching partner profile',
+            error: error.message
+        });
+    }
+}
+
+// Update food partner profile
+async function updatePartnerProfile(req, res) {
+    try {
+        const partnerId = req.foodPartner._id;
+        const { name, contactName, phone, address } = req.body;
+
+        // Validation
+        if (!name || !contactName || !phone || !address) {
+            return res.status(400).json({
+                status: 'FAILED',
+                message: 'All fields are required'
+            });
+        }
+
+        const partner = await foodPartnerModel.findByIdAndUpdate(
+            partnerId,
+            { name, contactName, phone, address },
+            { new: true }
+        ).select('-password');
+
+        res.status(200).json({
+            status: 'SUCCESS',
+            message: 'Profile updated successfully',
+            data: partner
+        });
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        res.status(500).json({
+            status: 'FAILED',
+            message: 'Error updating profile',
+            error: error.message
+        });
+    }
+}
+
+// Update delivery links (Zomato, Swiggy)
+async function updateDeliveryLinks(req, res) {
+    try {
+        const partnerId = req.foodPartner._id;
+        const { zomatoUrl, swiggtyUrl } = req.body;
+
+        // Validation - at least one link should be provided
+        if (!zomatoUrl && !swiggtyUrl) {
+            return res.status(400).json({
+                status: 'FAILED',
+                message: 'At least one delivery link is required'
+            });
+        }
+
+        // Validate URLs
+        if (zomatoUrl && !zomatoUrl.startsWith('http')) {
+            return res.status(400).json({
+                status: 'FAILED',
+                message: 'Invalid Zomato URL'
+            });
+        }
+
+        if (swiggtyUrl && !swiggtyUrl.startsWith('http')) {
+            return res.status(400).json({
+                status: 'FAILED',
+                message: 'Invalid Swiggy URL'
+            });
+        }
+
+        const partner = await foodPartnerModel.findByIdAndUpdate(
+            partnerId,
+            { 
+                zomatoUrl: zomatoUrl || undefined,
+                swiggtyUrl: swiggtyUrl || undefined
+            },
+            { new: true }
+        ).select('-password');
+
+        res.status(200).json({
+            status: 'SUCCESS',
+            message: 'Delivery links updated successfully',
+            data: partner
+        });
+    } catch (error) {
+        console.error('Error updating delivery links:', error);
+        res.status(500).json({
+            status: 'FAILED',
+            message: 'Error updating delivery links',
+            error: error.message
+        });
+    }
+}
+
+// Update profile image
+async function updateProfileImage(req, res) {
+    try {
+        const partnerId = req.foodPartner._id;
+        const storageService = require('../services/storage.service');
+        const { v4: uuid } = require('uuid');
+
+        if (!req.file) {
+            return res.status(400).json({
+                status: 'FAILED',
+                message: 'No image provided'
+            });
+        }
+
+        const fileUploadResult = await storageService.uploadFile(req.file.buffer, uuid());
+
+        const partner = await foodPartnerModel.findByIdAndUpdate(
+            partnerId,
+            { profileImage: fileUploadResult.url },
+            { new: true }
+        ).select('-password');
+
+        res.status(200).json({
+            status: 'SUCCESS',
+            message: 'Profile image updated successfully',
+            data: partner
+        });
+    } catch (error) {
+        console.error('Error updating profile image:', error);
+        res.status(500).json({
+            status: 'FAILED',
+            message: 'Error updating profile image',
+            error: error.message
+        });
+    }
+}
+
+module.exports = { 
+    registerUser, 
+    loginUser, 
+    logoutUser, 
+    registerFoodPartner, 
+    loginFoodPartner, 
+    logoutFoodPartner,
+    getPartnerProfile,
+    updatePartnerProfile,
+    updateDeliveryLinks,
+    updateProfileImage
+};

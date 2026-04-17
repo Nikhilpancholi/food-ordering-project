@@ -1,0 +1,668 @@
+/* ============================================
+   MOBILE-FIRST INSTAGRAM REELS FEED STYLING
+   Designed for phones first, then tablets & desktops
+   ============================================ */
+
+/* ===== MOBILE BASE STYLES (Default) ===== */
+
+* {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reels-feed-container {
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #fff;
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header - Mobile Optimized */
+.reels-feed-header {
+  padding: 1rem 1rem;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.reels-feed-header h1 {
+  font-size: 1.3rem;
+  margin: 0 0 0.2rem 0;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #fff;
+}
+
+.reels-feed-header p {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Feed Container - Single Column Mobile */
+.reels-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  max-width: 100%;
+  margin: 0 auto;
+  flex: 1;
+}
+
+/* Loading State - Mobile */
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 1.5rem;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top: 3px solid #ff6b6b;
+  border-right: 3px solid #4ecdc4;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-spinner p {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 500;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Empty & Error States */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.95rem;
+  grid-column: 1 / -1;
+}
+
+.error-message {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.6rem;
+  margin: 0.75rem;
+  text-align: center;
+  grid-column: 1 / -1;
+  max-width: 100%;
+  justify-self: center;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* ============================================
+   REEL CARD STYLING - MOBILE FIRST
+   ============================================ */
+
+.reel-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #0f0f0f;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transition: all 0.25s ease;
+  aspect-ratio: 9 / 16;
+  display: flex;
+  flex-direction: column;
+  /* Reduce height on mobile for better UX */
+  height: auto;
+  min-height: 520px;
+}
+
+/* Video Wrapper */
+.reel-video-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Play Button - Touch Friendly */
+.play-button-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  z-index: 5;
+  transition: all 0.2s ease;
+}
+
+.play-button {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse 1.5s ease-in-out infinite;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.play-button svg {
+  width: 28px;
+  height: 28px;
+  color: #ff6b6b;
+  margin-left: 2px;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Gradient Overlay - Mobile Optimized */
+.reel-gradient-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 300px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Content Section - Mobile */
+.reel-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.25rem;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+/* Restaurant Info - Mobile */
+.reel-info-top {
+  margin-bottom: auto;
+}
+
+.restaurant-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  padding: 0.6rem;
+  border-radius: 0.6rem;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.restaurant-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.restaurant-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  color: white;
+}
+
+.restaurant-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.restaurant-name p {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: white;
+  line-height: 1.3;
+}
+
+/* Food Details - Mobile */
+.reel-info-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.food-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.food-details h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.food-description {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.food-price {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Reel Actions - Touch Friendly */
+.reel-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+}
+
+.like-button,
+.view-store-button {
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+  flex-wrap: nowrap;
+}
+
+/* Like Button - Touch Optimized */
+.like-button {
+  background: rgba(255, 107, 107, 0.2);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+}
+
+.like-button:active {
+  transform: scale(0.92);
+  background: rgba(255, 107, 107, 0.35);
+}
+
+.like-button.liked {
+  background: rgba(255, 107, 107, 0.35);
+}
+
+.like-button.liked svg {
+  animation: heartBeat 0.3s ease;
+}
+
+.like-button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1;
+}
+
+@keyframes heartBeat {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.25);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* View Store Button - Touch Friendly */
+.view-store-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  flex: 1;
+  font-weight: 700;
+  height: 44px;
+  font-size: 0.9rem;
+}
+
+.view-store-button:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+.view-store-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ============================================
+   TABLET STYLES - 600px and up
+   ============================================ */
+
+@media (min-width: 600px) {
+  .reels-feed-header h1 {
+    font-size: 1.4rem;
+  }
+
+  .reel-card {
+    min-height: 500px;
+    border-radius: 0.85rem;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .reel-content {
+    padding: 1.4rem;
+  }
+
+  .food-details h3 {
+    font-size: 1.05rem;
+  }
+
+  .food-description {
+    font-size: 0.85rem;
+  }
+
+  .restaurant-avatar {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* ============================================
+   TABLET STYLES - 768px and up
+   ============================================ */
+
+@media (min-width: 768px) {
+  .reels-feed-header {
+    padding: 1.2rem 1.5rem;
+  }
+
+  .reels-feed-header h1 {
+    font-size: 1.5rem;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .reels-feed-header p {
+    font-size: 0.85rem;
+  }
+
+  .reels-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    padding: 1rem;
+    max-width: 800px;
+  }
+
+  .reel-card {
+    min-height: 520px;
+    border-radius: 0.9rem;
+  }
+
+  .reel-content {
+    padding: 1.5rem;
+  }
+
+  .play-button {
+    width: 64px;
+    height: 64px;
+  }
+
+  .play-button svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .restaurant-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .food-details h3 {
+    font-size: 1.1rem;
+  }
+
+  .like-button,
+  .view-store-button {
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================================
+   DESKTOP STYLES - 1024px and up
+   ============================================ */
+
+@media (min-width: 1024px) {
+  .reels-feed-header {
+    padding: 1.5rem 2rem;
+  }
+
+  .reels-feed-header h1 {
+    font-size: 1.7rem;
+  }
+
+  .reels-container {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .reel-card {
+    min-height: 480px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .reel-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .reel-content {
+    padding: 1.5rem;
+  }
+
+  .play-button-overlay:hover {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .restaurant-info:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .like-button:hover {
+    background: rgba(255, 107, 107, 0.28);
+    transform: scale(1.03);
+  }
+
+  .view-store-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+  }
+
+  .food-details h3 {
+    font-size: 1.15rem;
+  }
+
+  .food-description {
+    font-size: 0.85rem;
+  }
+}
+
+/* ============================================
+   LARGE DESKTOP - 1440px and up
+   ============================================ */
+
+@media (min-width: 1440px) {
+  .reels-container {
+    grid-template-columns: repeat(4, 1fr);
+    padding: 2rem;
+    max-width: 1400px;
+  }
+
+  .reels-feed-header h1 {
+    font-size: 1.8rem;
+  }
+
+  .reel-card {
+    min-height: 500px;
+  }
+}
+
+/* ============================================
+   ORIENTATION SPECIFIC
+   ============================================ */
+
+/* Portrait (default) */
+@media (orientation: portrait) and (max-width: 768px) {
+  .reels-container {
+    padding: 0.4rem;
+    gap: 0.3rem;
+  }
+
+  .reel-card {
+    min-height: 540px;
+  }
+}
+
+/* Landscape on mobile */
+@media (orientation: landscape) and (max-height: 600px) {
+  .reels-feed-header {
+    padding: 0.6rem 1rem;
+  }
+
+  .reel-card {
+    min-height: auto;
+    aspect-ratio: auto;
+    height: 100vh;
+  }
+
+  .reel-gradient-overlay {
+    height: 250px;
+  }
+
+  .reel-content {
+    padding: 1rem;
+  }
+
+  .food-details h3 {
+    font-size: 0.95rem;
+  }
+
+  .reel-actions {
+    gap: 0.4rem;
+  }
+
+  .restaurant-avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ============================================
+   REDUCED MOTION (Accessibility)
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .play-button,
+  .like-button.liked svg,
+  .reel-card {
+    animation: none;
+    transition: opacity 0.2s ease;
+  }
+
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

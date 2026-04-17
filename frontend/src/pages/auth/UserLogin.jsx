@@ -1,15 +1,18 @@
 import React, { useState } from 'react'
 import '../../styles/auth-form.css'
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosConfig'
 import { useNavigate } from 'react-router-dom'
 const UserLogin = () => {
+  console.log('🔵 UserLogin component rendering')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
+    console.log('=== USER HANDLESUBMIT CALLED ===')
     e.preventDefault()
+    console.log('Form submission intercepted')
     setError('')
     setSuccess('')
 
@@ -35,12 +38,9 @@ const UserLogin = () => {
       }
 
       setLoading(true)
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-      const response = await axios.post(`${apiUrl}/api/v1/auth/user/login`, {
+      const response = await axiosInstance.post('/api/v1/auth/user/login', {
         email,
         password,
-      }, { 
-        withCredentials: true 
       })
 
       console.log('API response:', response)
@@ -49,14 +49,13 @@ const UserLogin = () => {
         setSuccess('Login successful! Redirecting...')
         console.log('User login successful:', response.data)
 
-        // Store user data and token
-        const userData = response.data.data
+        // Store user data - extract user from data
+        const userData = response.data.data.user
+        console.log('Storing user data:', userData)
         localStorage.setItem('user', JSON.stringify(userData))
+        console.log('User data stored, verify:', localStorage.getItem('user'))
 
-        // Store token if provided
-        if (response.data.token) {
-          localStorage.setItem('authToken', response.data.token)
-        }
+        // Token is sent as httpOnly cookie automatically
 
         // Store remember me preference
         if (rememberMe) {
@@ -70,10 +69,19 @@ const UserLogin = () => {
         // Clear form
         e.target.reset()
 
-        // Redirect to home after 1.5 seconds
+        // Debug: log before navigation
+        console.log('About to navigate to home page')
+        
+        // Redirect to home using both methods for reliability
+        navigate('/')
+        // Fallback: redirect via window.location after a brief delay
         setTimeout(() => {
-          navigate('/')
-        }, 1500)
+          console.log('Using window.location fallback')
+          window.location.href = '/'
+        }, 500)
+      } else {
+        setError('Login failed: Invalid response from server')
+        console.error('Unexpected response structure:', response.data)
       }
     } catch (err) {
       console.error('Login error:', err)

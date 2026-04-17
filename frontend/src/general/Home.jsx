@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
-import axios from 'axios'
+import axiosInstance from '../utils/axiosConfig'
+import { useNavigate } from 'react-router-dom'
 import '../styles/reels.css'
 
 const Home = () => {
@@ -7,6 +8,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const videoRefs = useRef({})
+  const navigate = useNavigate()
 
   // Fetch food data on component mount
   useEffect(() => {
@@ -53,10 +55,7 @@ const Home = () => {
     try {
       setLoading(true)
       setError('')
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-      const response = await axios.get(`${apiUrl}/api/v1/food/get-all`, {
-        withCredentials: true,
-      })
+      const response = await axiosInstance.get('/api/v1/food/get-all')
 
       if (response.data?.success && response.data?.data) {
         setVideos(response.data.data)
@@ -74,8 +73,7 @@ const Home = () => {
   }
 
   const handleVisitStore = (foodPartnerId) => {
-    console.log('Visit store:', foodPartnerId)
-    // TODO: Navigate to food partner store page
+    navigate(`/restaurant/${foodPartnerId}`)
   }
 
   // Loading state

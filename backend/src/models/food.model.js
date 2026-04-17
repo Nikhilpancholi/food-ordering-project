@@ -22,7 +22,11 @@ const foodSchema = new mongoose.Schema({
         ref: 'foodpartner',
         required: true
     },
-})
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+}, { timestamps: true })
 
 const foodModel = mongoose.model('food', foodSchema);
 

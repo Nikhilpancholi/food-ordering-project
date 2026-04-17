@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import '../../styles/auth-form.css'
-import axios from 'axios'
+import axiosInstance from '../../utils/axiosConfig'
 import { useNavigate } from 'react-router-dom'
 
 const UserRegister = () => {
@@ -15,6 +15,7 @@ const UserRegister = () => {
         setError('')
         setSuccess('')
 
+        try {
             // Get form values
             const fullName = e.target.fullName.value.trim()
             const email = e.target.email.value.trim()
@@ -47,18 +48,35 @@ const UserRegister = () => {
 
             // API call
             setLoading(true)
-            const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-            const response = await axios.post(`${apiUrl}/api/v1/auth/user/register`, {
+            const response = await axiosInstance.post('/api/v1/auth/user/register', {
                 fullName,
                 email,
                 password,
-            },{
-                withCredentials: true
             })
 
-            console.log('API response:', response);
-
-            navigate('/')
+            console.log('API response:', response)
+            
+            if (response.status === 201 && response.data?.status === 'SUCCESS') {
+                setSuccess('Registration successful! Redirecting...')
+                
+                // Store user data - extract user from data
+                const userData = response.data.data.user
+                localStorage.setItem('user', JSON.stringify(userData))
+                
+                // Token is sent as httpOnly cookie automatically
+                e.target.reset()
+                
+                // Redirect immediately
+                navigate('/')
+            } else {
+                setError('Registration failed. Please try again.')
+            }
+        } catch (err) {
+            console.error('Registration error:', err)
+            setError(err.response?.data?.message || err.message || 'Registration failed. Please try again.')
+        } finally {
+            setLoading(false)
+        }
     }
   return (
     <div className="auth-container">
